@@ -3,6 +3,8 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL; // point to the test d
 const prisma = require("../db/prisma");
 const httpMocks = require("node-mocks-http");
 const EventEmitter = require("events").EventEmitter;
+const waitForRouteHandlerCompletion = require("./waitForRouteHandlerCompletion");
+
 const {
   index,
   show,
@@ -31,3 +33,19 @@ beforeAll(async () => {
 afterAll(async () => {
   await prisma.$disconnect();
 });
+
+describe("testing task creation", () => {
+  it("14. Can't create a task without a user id", async () => {
+    const req = httpMocks.createRequest({
+      method: "POST",
+      body: { title: "first task" },
+    });
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    expect.assertions(1);
+    try {
+      await waitForRouteHandlerCompletion(create,req, saveRes);
+    } catch (e) {
+      expect(e.name).toBe("TypeError");
+    }
+  });
+})
