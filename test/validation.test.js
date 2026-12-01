@@ -4,7 +4,7 @@ const { userSchema } = require("../validation/userSchema");
 const { taskSchema, patchTaskSchema } = require("../validation/taskSchema");
 
 
-describe("user object validation tests", () => {
+describe("User object validation tests", () => {
   it("1. doesn't permit a trivial password", () => {
     const { error } = userSchema.validate(
       { name: "Bob", email: "bob@sample.com", password: "password" },
@@ -66,5 +66,42 @@ describe("user object validation tests", () => {
       { abortEarly: false },
     );
     expect(error).toBeFalsy();
+  });
+});
+
+
+describe("Task object validation tests", () => {
+  it("8. The task schema requires a title", () => {
+    const { error } = taskSchema.validate(
+      { isCompleted: false },
+      { abortEarly: false },
+    );
+    expect(
+      error.details.find((detail) => detail.context.key == "title"),
+    ).toBeDefined();
+  });
+  it("9. If an isCompleted value is specified, it must be valid.", () => {
+    const { error } = taskSchema.validate(
+      { title: "Test Title", isCompleted: "Invalid value" },
+      { abortEarly: false },
+    );
+    expect(
+      error.details.find((detail) => detail.context.key == "isCompleted"),
+    ).toBeDefined();
+  });
+  it("10. If an isCompleted value is not specified but the rest of the object is valid, a default of false is provided by validation", () => {
+    let noIsCompletedTaskObject = {
+      title: "isCompleted defaults to false",
+    };
+    const { value } = taskSchema.validate(noIsCompletedTaskObject, { abortEarly: false});
+    expect(value.isCompleted).toBe(false);
+  });
+  it("11. If isCompleted in the provided object has the value true, it remains true after validation", () => {
+    const isCompletedRemainsTrueTaskObject = {
+      title: "Remain true after validation",
+      isCompleted: true,
+    };
+    const { value } = taskSchema.validate(isCompletedRemainsTrueTaskObject, {abortEarly: false });
+    expect(value.isCompleted).toBe(true);
   });
 });
