@@ -43,9 +43,49 @@ describe("testing task creation", () => {
     saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
     expect.assertions(1);
     try {
-      await waitForRouteHandlerCompletion(create,req, saveRes);
+      await waitForRouteHandlerCompletion(create, req, saveRes);
     } catch (e) {
       expect(e.name).toBe("TypeError");
     }
+  });
+  it("15. Can't create a task with a bogus user id", async () => {
+    const req = httpMocks.createRequest({
+      method: "POST",
+      body: { title: "first task" },
+      user: { id: -1 },
+    });
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    expect.assertions(1);
+    try {
+      await waitForRouteHandlerCompletion(create, req, saveRes);
+    } catch (e) {
+      expect(e.name).toBe("PrismaClientKnownRequestError");
+    }
+  });
+  it("16. If you have a valid user id, create() succeeds (res.statusCode should be 201)", async () => {
+    const req = httpMocks.createRequest({
+      method: "POST",
+      body: { title: "Successful task" },
+      user: { id: user1.id },
+    });
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    try {
+      await waitForRouteHandlerCompletion(create, req, saveRes);
+    } catch (e) {
+      expect(e.name).toBe("PrismaClientKnownRequestError");
+    }
+    expect(saveRes.statusCode).toBe(201);
+  });
+  it("17. The object returned from the create() call has the expected title.", async () => {
+    saveData = saveRes._getJSONData();
+    expect(saveData.title).toBe("Successful task");
+  });
+  it("18. The object has the right value for isCompleted.", async () => {
+    saveData = saveRes._getJSONData();
+    expect(saveData.isCompleted).toBe(false);
+  });
+  it("19. The object does not have any value for userId.", async () => {
+    saveData = saveRes._getJSONData();
+    expect(saveData.userId).toBeFalsy();
   });
 })
