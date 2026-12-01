@@ -34,7 +34,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe("testing task creation", () => {
+describe("Testing task creation", () => {
   it("14. Can't create a task without a user id", async () => {
     const req = httpMocks.createRequest({
       method: "POST",
@@ -86,6 +86,64 @@ describe("testing task creation", () => {
   });
   it("19. The object does not have any value for userId.", async () => {
     saveData = saveRes._getJSONData();
+    //console.log(saveData);
+    saveTaskId = saveData.id;
     expect(saveData.userId).toBeFalsy();
   });
-})
+});
+
+describe("Test getting created tasks", () => {
+  it("20. You can't get a list of tasks without a user id.", async () => {
+    const req = httpMocks.createRequest({
+      method: "GET"
+    });
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    expect.assertions(1);
+    try {
+      await waitForRouteHandlerCompletion(index, req, saveRes);
+    } catch (e) {
+      expect(e.name).toBe("TypeError");
+    }
+  });
+  it("21. If you use user1's id, the call returns a 200 status", async () => {
+    const req = httpMocks.createRequest({
+      method: "GET",
+    });
+    req.user = { id: user1.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(index, req, saveRes);
+    expect(saveRes.statusCode).toBe(200);
+  });
+  it("22. The returned object has a tasks array of length 1.", async () => {
+    saveData = saveRes._getJSONData(); // reusing saveRes
+    expect(saveData.tasks.length).toBe(1);
+  });
+  it("23. The title in the first array object is as expected.", async () => {
+    saveData = saveRes._getJSONData(); // reusing saveRes
+    expect(saveData.tasks[0].title).toBe("Successful task");
+  });
+  it("24. The first array object does not contain a userId.", async () => {
+    saveData = saveRes._getJSONData(); // reusing saveRes
+    expect(saveData.tasks[0].userId).toBeFalsy();
+  });
+  it("25. If you get the list of tasks using the userId from user2, you get a 404.", async () => {
+    const req = httpMocks.createRequest({
+      method: "GET",
+      user: { id: user2.id }
+    });
+    req.user = { id: user2.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(index, req, saveRes);
+    expect(saveRes.statusCode).toBe(404);
+  });
+  it("26. You can retrieve the created task using show().", async () => {
+    const req = httpMocks.createRequest({
+      method: "GET"
+    });
+    req.params = { id: saveTaskId.toString() };
+    req.user = { id: user1.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(show, req, saveRes);
+    expect(saveRes.statusCode).toBe(200);
+  });
+});
