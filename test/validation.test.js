@@ -90,7 +90,7 @@ describe("Task object validation tests", () => {
     ).toBeDefined();
   });
   it("10. If an isCompleted value is not specified but the rest of the object is valid, a default of false is provided by validation", () => {
-    let noIsCompletedTaskObject = {
+    const noIsCompletedTaskObject = {
       title: "isCompleted defaults to false",
     };
     const { value } = taskSchema.validate(noIsCompletedTaskObject, { abortEarly: false});
@@ -101,7 +101,27 @@ describe("Task object validation tests", () => {
       title: "Remain true after validation",
       isCompleted: true,
     };
-    const { value } = taskSchema.validate(isCompletedRemainsTrueTaskObject, {abortEarly: false });
+    const { value } = taskSchema.validate(isCompletedRemainsTrueTaskObject, { abortEarly: false });
     expect(value.isCompleted).toBe(true);
+  });
+});
+
+describe("Patch task validation tests", () => {
+  it("12. The patchTaskSchema does not require a title", () => {
+    const patchTask = {
+      isCompleted: true,
+    };
+    const { error } = patchTaskSchema.validate(patchTask, { abortEarly: false });
+    expect(error).toBeFalsy();
+  });
+  it("13. If no value is provided for isCompleted this remains undefined in the returned value", () => {
+    const patchTask = {
+      title: "Patch",
+    };
+    const { value } = patchTaskSchema.validate(
+      patchTask,
+      { abortEarly: false }
+    );
+    expect(value.isCompleted).toBe(undefined);
   });
 });
