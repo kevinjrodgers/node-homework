@@ -63,6 +63,11 @@ async function index(req, res) {
     orderBy: { createdAt: 'desc' }
   });
 
+  if(tasks.length === 0) {
+    return res.status(404).json({
+      message: "No tasks for this user found."
+    });
+  }
   // Get total count for pagination metadata
   const totalTasks = await prisma.task.count({
     where: whereClause
