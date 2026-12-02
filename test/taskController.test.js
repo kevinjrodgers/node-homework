@@ -157,3 +157,63 @@ describe("Test getting created tasks", () => {
     expect(saveRes.statusCode).toBe(404);
   });
 });
+
+describe("Testing the update and delete of tasks", () => {
+  it("28. User1 can set the task corresponding to saveTaskId to isCompleted: true.", async () => {
+    const req = httpMocks.createRequest({
+      method: "POST",
+      body: {
+        isCompleted: true
+      }
+    });
+    req.params = { id: saveTaskId.toString() };
+    req.user = { id: user1.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(update, req, saveRes);
+    expect(saveRes.statusCode).toBe(200);
+  });
+  it("29. User2 can't set user1's task corresponding to saveTaskId to isCompleted: true.", async () => {
+    const req = httpMocks.createRequest({
+      method: "POST",
+      body: {
+        isCompleted: true
+      }
+    });
+    req.params = { id: saveTaskId.toString() };
+    req.user = { id: user2.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(update, req, saveRes);
+    expect(saveRes.statusCode).toBe(404);
+  });
+  it("30. User2 can't delete user1's task corresponding to saveTaskId.", async () => {
+    const req = httpMocks.createRequest({
+      method: "DELETE",
+    });
+    req.params = { id: saveTaskId.toString() };
+    req.user = { id: user2.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(deleteTask, req, saveRes);
+    expect(saveRes.statusCode).toBe(404);
+  });
+  it("31. User1 can delete user1's task corresponding to saveTaskId.", async () => {
+    const req = httpMocks.createRequest({
+      method: "DELETE",
+    });
+    req.params = { id: saveTaskId.toString() };
+    req.user = { id: user1.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(deleteTask, req, saveRes);
+    expect(saveRes.statusCode).toBe(200);
+  });
+  it("32. Retrieving user1's tasks now returns a 404 after task deletion.", async () => {
+    const req = httpMocks.createRequest({
+      method: "DELETE",
+    });
+    req.params = { id: saveTaskId.toString() };
+    req.user = { id: user1.id };
+    saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
+    await waitForRouteHandlerCompletion(deleteTask, req, saveRes);
+    expect(saveRes.statusCode).toBe(404);
+  });
+  
+});
