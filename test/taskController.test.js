@@ -215,5 +215,4 @@ describe("Testing the update and delete of tasks", () => {
     await waitForRouteHandlerCompletion(deleteTask, req, saveRes);
     expect(saveRes.statusCode).toBe(404);
   });
-  
 });
