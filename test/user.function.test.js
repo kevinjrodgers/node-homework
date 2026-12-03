@@ -53,7 +53,8 @@ describe("register a user ", () => {
     expect(taskCheckRes.status).not.toBe(401);
   });
   it("51. Verify that you can log out.", async () => {
-    saveRes = await agent.post("/api/users/logoff"); // ?????????
+    const csrfToken = saveRes.body.csrfToken;
+    saveRes = await agent.post("/api/users/logoff").set("X-CSRF-TOKEN", csrfToken);
     expect(saveRes.status).toBe(200);
   });
   it("52. Verify that you can log out.", async () => {
