@@ -69,11 +69,7 @@ describe("Testing task creation", () => {
       user: { id: user1.id },
     });
     saveRes = httpMocks.createResponse({eventEmitter: EventEmitter});
-    try {
-      await waitForRouteHandlerCompletion(create, req, saveRes);
-    } catch (e) {
-      expect(e.name).toBe("PrismaClientKnownRequestError");
-    }
+    await waitForRouteHandlerCompletion(create, req, saveRes);
     expect(saveRes.statusCode).toBe(201);
   });
   it("17. The object returned from the create() call has the expected title.", async () => {
