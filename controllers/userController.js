@@ -163,6 +163,10 @@ async function logon(req, res) {
   }
 }
 
+async function googleLogon(req, res) {
+  console.log("HI!");
+}
+
 function logoff(req, res) {
   //global.user_id = null;
   res.clearCookie("jwt", cookieFlags(req));
@@ -188,5 +192,6 @@ async function comparePassword(inputPassword, storedHash) {
 module.exports = {
   register,
   logon,
+  googleLogon,
   logoff
 }
