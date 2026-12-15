@@ -173,18 +173,79 @@ async function logon(req, res) {
   }
 }
 
-async function googleLogon(req, res) {
-  //const { token } = req.body.code;
+async function googleLogon(req, res, next) {
   const { tokens } = await oAuth2Client.getToken(req.body.code);
-  //console.log(tokens);
   console.log(jwtDecode(tokens.id_token));
   const newUser = jwtDecode(tokens.id_token);
-  console.log("Given name: " + newUser.given_name);
-  console.log("Family name: " + newUser.family_name);
-  console.log("Email: " + newUser.email);
-  res.status(200).json({
+  const { email, name } = newUser;
+  console.log("Name: " + name);
+  console.log("Email: " + email);
+
+  // Check if the user exists in the database
+  const user = await prisma.user.findUnique({ where: { email }});
+  // If no user found in database
+  if(user === null) { 
+    try {
+    const result = await prisma.$transaction(async (tx) => {
+      const hashedPassword = "Abc123!";
+      const newDBUser = await tx.user.create({
+        data: { name, email, hashedPassword },
+        select: { id: true, name: true, email: true, createdAt: true  }
+      });
+      
+      const welcomeTaskData = [
+        { title: "Complete your profile", userId: newDBUser.id, priority: "medium" },
+        { title: "Add your first task", userId: newDBUser.id, priority: "high" },
+        { title: "Explore the app", userId: newDBUser.id, priority: "low" }
+      ];
+      await tx.task.createMany({ data: welcomeTaskData });
+
+      // Fetch the created tasks to return them
+      const welcomeTasks = await tx.task.findMany({
+        where: {
+          userId: newDBUser.id,
+          title: { in: welcomeTaskData.map(t => t.title) }
+        },
+        select: {
+          id: true,
+          title: true,
+          isCompleted: true,
+          userId: true,
+          priority: true
+        }
+      });
+
+      return { user: newDBUser, welcomeTasks, };
+    });
+
+    // Otherwise user now contains the new user.  You can return a 201 and the appropriate object.  
+
+    const csrfToken = setJwtCookie(req, res, result.user);
+
+    return res.status(201).json({
+      user: result.user,
+      welcomeTasks: result.welcomeTasks,
+      transactionStatus: "success",
+      csrfToken: csrfToken
+    });
+  } catch(error) { // the email might already be registered
+    if(error.name === "PrismaClientKnownRequestError" && error.code === "P2002") { // this means the unique constraint for email was violated
+      // here you return the 400 and the error message.  Use a return statement, so that 
+      // you don't keep going in this function
+      return res.status(400).json({
+        message: "Email already registered"
+      });
+    } else {
+      return next(error); // all other errors get passed to the error handler
+    }
+
+  }
+} else {
+  // If the user exists in the database
+}
+res.status(200).json({
     message: tokens
-  });
+  }); 
 }
 
 function logoff(req, res) {
