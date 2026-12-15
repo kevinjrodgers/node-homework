@@ -6,6 +6,7 @@ const scrypt = util.promisify(crypto.scrypt);
 const { randomUUID } = require("crypto");
 const jwt = require('jsonwebtoken');
 const { StatusCodes } = require('http-status-codes');
+const { alternatives } = require("joi");
 const cookieFlags = (req) => {
   return {
     httpOnly: true,
@@ -13,6 +14,15 @@ const cookieFlags = (req) => {
     sameSite: "Strict",
   };
 };
+const { jwtDecode } = require("jwt-decode");
+
+const { OAuth2Client } = require("google-auth-library");
+
+const oAuth2Client = new OAuth2Client(
+  process.env.GOOGLE_CLIENT_ID,
+  process.env.GOOGLE_CLIENT_SECRET,
+  'postmessage'
+);
 
 const setJwtCookie = (req, res, user) => {
   // Sign JWT
@@ -164,7 +174,17 @@ async function logon(req, res) {
 }
 
 async function googleLogon(req, res) {
-  console.log("HI!");
+  //const { token } = req.body.code;
+  const { tokens } = await oAuth2Client.getToken(req.body.code);
+  //console.log(tokens);
+  console.log(jwtDecode(tokens.id_token));
+  const newUser = jwtDecode(tokens.id_token);
+  console.log("Given name: " + newUser.given_name);
+  console.log("Family name: " + newUser.family_name);
+  console.log("Email: " + newUser.email);
+  res.status(200).json({
+    message: tokens
+  });
 }
 
 function logoff(req, res) {
