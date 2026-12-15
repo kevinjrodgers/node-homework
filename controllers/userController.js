@@ -242,10 +242,14 @@ async function googleLogon(req, res, next) {
   }
 } else {
   // If the user exists in the database
-}
-res.status(200).json({
-    message: tokens
-  }); 
+  const csrfToken = setJwtCookie(req, res, user);
+
+  return res.status(200).json({
+    name: user.name,
+    email: user.email,
+    csrfToken: csrfToken
+  });
+  }
 }
 
 function logoff(req, res) {
