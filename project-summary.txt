@@ -1,1 +1,9 @@
+Render URL:
 https://kr-ctd-node-homework.onrender.com/
+
+Extra Feature Added:
+OAuth Authentication with Google
+  The front end passes a code to the back end
+  Used google-auth-library to create an instance of OAuth2Client 
+  Found the code in the req.body, used the code to get the JWT token
+  Used jwt-decode to decode the token and pull the user's name and email

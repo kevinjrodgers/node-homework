@@ -175,11 +175,8 @@ async function logon(req, res) {
 
 async function googleLogon(req, res, next) {
   const { tokens } = await oAuth2Client.getToken(req.body.code);
-  console.log(jwtDecode(tokens.id_token));
   const newUser = jwtDecode(tokens.id_token);
   const { email, name } = newUser;
-  console.log("Name: " + name);
-  console.log("Email: " + email);
 
   // Check if the user exists in the database
   const user = await prisma.user.findUnique({ where: { email }});
